@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy Insurance Life Needs Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f9f8ff;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #6a1b9a;
+    }
+    .calculator {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      max-width: 700px;
+      margin: auto;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      text-align: left;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    #result {
+      font-size: 1.4em;
+      margin: 20px 0;
+      color: #6a1b9a;
+    }
+    canvas {
+      margin-top: 30px;
+      width: 100% !important;
+      max-height: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Legacy Insurance Life Needs Calculator</h1>
+    <label>Annual Income ($):
+      <input type="number" id="income" value="60000" />
+    </label>
+    <label>Total Debts ($):
+      <input type="number" id="debts" value="20000" />
+    </label>
+    <label>Children's Education Fund ($):
+      <input type="number" id="education" value="50000" />
+    </label>
+    <label>Annual Expenses ($):
+      <input type="number" id="expenses" value="30000" />
+    </label>
+    <label>Years to Cover:
+      <input type="number" id="years" value="20" />
+    </label>
+
+    <div id="result">Estimated Coverage Needed: $0</div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('chart').getContext('2d');
+    let chart;
+
+    function calculateNeeds() {
+      const income = parseFloat(document.getElementById('income').value) || 0;
+      const debts = parseFloat(document.getElementById('debts').value) || 0;
+      const education = parseFloat(document.getElementById('education').value) || 0;
+      const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+      const years = parseInt(document.getElementById('years').value) || 0;
+
+      const totalNeed = debts + education + (expenses * years);
+      document.getElementById('result').innerText =
+        "Estimated Coverage Needed: $" + totalNeed.toLocaleString();
+
+      const data = [];
+      const labels = [];
+      for (let age = 25; age <= 70; age += 5) {
+        const remainingYears = Math.max(0, years - (age - 25) / 2);
+        const need = Math.max(0, debts + education + expenses * remainingYears);
+        data.push(need);
+        labels.push(age);
+      }
+
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Coverage Needed ($)',
+            data,
+            borderColor: '#8e24aa',
+            backgroundColor: 'rgba(142,36,170,0.1)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true, labels: { color: '#6a1b9a' } }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Age' } },
+            y: { title: { display: true, text: 'Coverage Needed ($)' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', calculateNeeds));
+    calculateNeeds();
+  </script>
+</body>
+</html>
